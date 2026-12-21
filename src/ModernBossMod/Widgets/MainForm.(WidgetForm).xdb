@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<WidgetForm>
+	<Name>ModernBossMod</Name>
+	<Priority>5200</Priority>
+	<Children>
+		<Item href="FlashFrame.(WidgetPanel).xdb" />
+		<Item href="Bars/BarsAnchor.(WidgetPanel).xdb" />
+		<Item href="Messages/MessageFrame.(WidgetPanel).xdb" />
+		<Item href="Messages/CountdownText.(WidgetTextView).xdb" />
+		<Item href="Messages/RaidMark.(WidgetTextView).xdb" />
+		<Item href="Plugins/ProximityFrame.(WidgetPanel).xdb" />
+		<Item href="Plugins/InfoBoxFrame.(WidgetPanel).xdb" />
+		<Item href="Anchors/AnchorHandle.(WidgetPanel).xdb" />
+		<!-- AceGUI-Allods host panel + widget templates (Phase 4; probe pattern) -->
+		<Item href="AceGUI/AceGUIHost.(WidgetPanel).xdb" />
+	</Children>
+	<BackLayer href="" />
+	<FrontLayer href="" />
+	<Placement>
+		<QuantumScale>false</QuantumScale>
+		<X>
+			<Align>WIDGET_ALIGN_BOTH</Align>
+			<Sizing>WIDGET_SIZING_DEFAULT</Sizing>
+			<Pos>0</Pos>
+			<HighPos>0</HighPos>
+			<Size>0</Size>
+		</X>
+		<Y>
+			<Align>WIDGET_ALIGN_BOTH</Align>
+			<Sizing>WIDGET_SIZING_DEFAULT</Sizing>
+			<Pos>0</Pos>
+			<HighPos>0</HighPos>
+			<Size>0</Size>
+		</Y>
+	</Placement>
+	<Visible>true</Visible>
+	<Enabled>true</Enabled>
+	<TransparentInput>false</TransparentInput>
+	<PickChildrenOnly>true</PickChildrenOnly>
+</WidgetForm>

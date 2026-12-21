@@ -1,0 +1,10 @@
+# build artifacts
+ModernBossMod-*.zip
+*.tmp
+err.tmp
+
+# editor / OS
+*.swp
+.DS_Store
+/build/
+/dist/

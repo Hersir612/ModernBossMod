@@ -1,0 +1,48 @@
+LibAce-Allods vendored subset
+source: LibAce-Allods
+commit: f6622218ace5d588655bc7c7eaea874c773e6aa5 (tag v2.2.2)
+synced: 2026-12-13
+files: 20 Lua files in AddonDesc order and 527 AceGUI resources
+AceTimer now includes the frame timestamp and idle-wheel optimizations
+previously carried locally. Local MBM patch: reset the scroll offset on binding a pooled
+container and explicitly clip the primary static container in all three themes.
+Keep the tab-switch regression in the emulator suite when resyncing.
+subset: lean (dropped AceBucket, AceComm, AceTab, AceHook, AceSerializer)
+widgets: ONE tree — AceGUI-Allods/Widgets/ is moved to ../../../Widgets/AceGUI/
+         (the resource tree the backend resolves at runtime); no copy stays here
+
+Historical notes for v2.1.0 versus v2.0.1 (5ef1d74) — four .lua files
+changed (AceConfigDialog-Allods, AceGUI-Allods, AceGUI-Allods-Widgets,
+AceGUI-Allods-Backend), no .lua added or removed, AddonDesc ScriptFileRefs
+unchanged; the widget XDB tree is replaced wholesale (77 -> 527 files):
+
+  - THEMES. AceGUI:GetThemes / GetTheme / SetTheme; a theme is a full set of
+    host templates under Widgets/AceGUI/Themes/<Theme>/ plus the base set
+    (Tetra) at the top level. A theme applies to widgets created AFTER the
+    call. Without SetTheme the library draws Tetra; MBM sets its own
+    `aceTheme` setting (default ElvUI) in mbmSetupAceConfig and rebuilds the
+    dialog when the option changes.
+  - Lua and XDB only move together: the new backend looks up MarkOn (the
+    checkbox tick), Text / LineL / LineR (Heading is a panel now), MarkBox
+    (dropdown rows). Old templates under the new Lua lose ticks and headings.
+  - AceConfigDialog: a re-Open of an open dialog keeps its position (MBM's
+    >> / back navigation no longer jumps to 360,110); the window re-flows
+    while the grip drags (Frame OnResize, every 16 px).
+  - Tooltip over a dropdown's label; the slider's value field is a centred
+    small edit line; Frame:EnableResize, Frame:SetTopLevel(priority); a
+    pooled Frame sizes itself to its content again.
+  - Backend registers two LibSharedMedia statusbars (Gradient, Gradient Soft).
+
+  Checked in-game through ModernUI (v3.13.0 / v3.14.0 ship this LibAce);
+  MBM itself still needs its own in-game pass.
+
+AceGUITooltip must be a DIRECT child of AceGUIHost for tooltips to render
+(Backend:_ensureTip clones it by desc); upstream's host carries it.
+
+re-sync: LibAce-Allods/scripts/sync-into.sh <ABSOLUTE path to this dir>
+(the script cd's into the LibAce root first — a relative dest lands inside
+the LibAce repo; it also deletes this file), then:
+  1. remove the five dropped libs;
+  2. replace ../../../Widgets/AceGUI/ with AceGUI-Allods/Widgets/ (move, not copy);
+  3. restore and refresh this file;
+  4. run scripts/test.sh — tests/libace-vendor.lua guards 1 and 2.

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<UIRelatedSounds>
+	<Items>
+		<Item><name>Alarm</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/Alarm</name></resource></Item>
+		<Item><name>Alert</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/Alert</name></resource></Item>
+		<Item><name>Info</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/Info</name></resource></Item>
+		<Item><name>Spell_on_you</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/Spell_on_you</name></resource></Item>
+		<Item><name>Spell_under_you</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/Spell_under_you</name></resource></Item>
+		<Item><name>countdown1</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/countdown/1</name></resource></Item>
+		<Item><name>countdown2</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/countdown/2</name></resource></Item>
+		<Item><name>countdown3</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/countdown/3</name></resource></Item>
+		<Item><name>countdown4</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/countdown/4</name></resource></Item>
+		<Item><name>countdown5</name><resource><project href="mbm.(FMODProject).xdb" /><name>mbm/countdown/5</name></resource></Item>
+	</Items>
+</UIRelatedSounds>

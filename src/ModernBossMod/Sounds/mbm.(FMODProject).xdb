@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<FMODProject>
+	<fmodProject href="mbm.bev" />
+	<fmodBanks>
+		<Item href="mbm.bsb" />
+	</fmodBanks>
+	<eventsInfo>
+		<Item><eventName>/mbm/Alarm</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/Alert</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/Info</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/Spell_on_you</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/Spell_under_you</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/countdown/1</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/countdown/2</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/countdown/3</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/countdown/4</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+		<Item><eventName>/mbm/countdown/5</eventName><bankNames><Item>mbm.bsb</Item></bankNames></Item>
+	</eventsInfo>
+</FMODProject>

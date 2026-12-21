@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<UIAddon>
+	<Name>ModernBossMod</Name>
+	<Author>Hersir</Author>
+	<Version>0.9.0</Version>
+	<userAddonInfo>
+		<author>Hersir</author>
+		<version>0.9.0</version>
+	</userAddonInfo>
+	<Desc>BigWigs-style boss encounter warnings for Allods Online.</Desc>
+	<AutoStart>true</AutoStart>
+	<Form href="Widgets/MainForm.(WidgetForm).xdb" />
+	<soundsGroups>
+		<Item>
+			<groupName>MBMSounds</groupName>
+			<sounds href="Sounds/MBMSounds.(UIRelatedSounds).xdb" />
+		</Item>
+	</soundsGroups>
+	<ScriptFileRefs>
+		<!-- LibAce-Allods (vendored lean subset; see Scripts/Libs/Ace/VENDOR.txt).
+		     Must load BEFORE addon scripts; order is dependency-topological. -->
+		<Item href="Scripts/Libs/Ace/LibStub/LibStub.lua" />
+		<Item href="Scripts/Libs/Ace/AceCore-3.0/AceCore-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/CallbackHandler-1.0/CallbackHandler-1.0.lua" />
+		<Item href="Scripts/Libs/Ace/LibSharedMedia-3.0/LibSharedMedia-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceTimer-3.0/AceTimer-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceEvent-3.0/AceEvent-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceConsole-3.0/AceConsole-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceLocale-3.0/AceLocale-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceDB-3.0/AceDB-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceConfigRegistry-3.0/AceConfigRegistry-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceConfigCmd-3.0/AceConfigCmd-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceConfigDialog-Allods/AceConfigDialog-Allods.lua" />
+		<Item href="Scripts/Libs/Ace/AceConfig-3.0/AceConfig-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/AceDBOptions-3.0/AceDBOptions-3.0.lua" />
+		<Item href="Scripts/Libs/Ace/LibAceConfigHelper/LibAceConfigHelper.lua" />
+		<Item href="Scripts/Libs/Ace/AceAddon-3.0/AceAddon-3.0.lua" />
+		<!-- AceGUI-Allods (programmatic UI toolkit; backend last). -->
+		<Item href="Scripts/Libs/Ace/AceGUI-Allods/AceGUI-Allods.lua" />
+		<Item href="Scripts/Libs/Ace/AceGUI-Allods/AceGUI-Allods-Widgets.lua" />
+		<Item href="Scripts/Libs/Ace/AceGUI-Allods/AceGUI-Allods-Factory.lua" />
+		<Item href="Scripts/Libs/Ace/AceGUI-Allods/AceGUI-Allods-Backend.lua" />
+		<!-- ModernBossMod addon scripts. -->
+		<Item href="Scripts/Utils.lua" />
+		<Item href="Scripts/LibDnD.lua" />
+		<Item href="Scripts/Globals.lua" />
+		<Item href="Scripts/Locales.lua" />
+		<Item href="Scripts/Locales/rus.lua" />
+		<Item href="Scripts/Locales/eng.lua" />
+		<Item href="Scripts/Perf.lua" />
+		<Item href="Scripts/Settings.lua" />
+		<Item href="Scripts/Media.lua" />
+		<Item href="Scripts/Colors.lua" />
+		<Item href="Scripts/Anchors.lua" />
+		<Item href="Scripts/Core.lua" />
+		<Item href="Scripts/BossPrototype.lua" />
+		<Item href="Scripts/EventRouter.lua" />
+		<Item href="Scripts/Recorder.lua" />
+		<Item href="Scripts/Timers.lua" />
+		<Item href="Scripts/Bars.lua" />
+		<Item href="Scripts/Messages.lua" />
+		<Item href="Scripts/Sound.lua" />
+		<Item href="Scripts/Countdown.lua" />
+		<Item href="Scripts/Proximity.lua" />
+		<Item href="Scripts/InfoBox.lua" />
+		<Item href="Scripts/Loader.lua" />
+		<Item href="Scripts/AbilityInfo.lua" />
+		<Item href="Scripts/Options/Common.lua" />
+		<Item href="Scripts/RaidAudit.lua" />
+		<Item href="Scripts/RaidMarks.lua" />
+		<Item href="Scripts/Options/Raid.lua" />
+		<Item href="Scripts/Options/General.lua" />
+		<Item href="Scripts/Options/Bars.lua" />
+		<Item href="Scripts/Options/Messages.lua" />
+		<Item href="Scripts/Options/Colors.lua" />
+		<Item href="Scripts/Options/Sounds.lua" />
+		<Item href="Scripts/Options/Countdown.lua" />
+		<Item href="Scripts/Options/Encounter.lua" />
+		<Item href="Scripts/Options/Bosses.lua" />
+		<Item href="Scripts/Options/Root.lua" />
+		<Item href="Scripts/Modules/Example.lua" />
+		<Item href="Scripts/Modules/Bartosh.lua" />
+		<Item href="Scripts/Modules/Britchka.lua" />
+		<Item href="Scripts/Modules/Vdova.lua" />
+		<Item href="Scripts/Modules/Hedus.lua" />
+		<Item href="Scripts/Modules/Avior.lua" />
+		<Item href="Scripts/Modules/Mirah.lua" />
+		<Item href="Scripts/Modules/Iranoh.lua" />
+		<Item href="Scripts/Modules/Kosmos.lua" />
+		<Item href="Scripts/Modules/Kopyto.lua" />
+		<Item href="Scripts/Modules/Skitalec.lua" />
+		<Item href="Scripts/Modules/Prorok.lua" />
+		<Item href="Scripts/Modules/Kanaan.lua" />
+		<Item href="Scripts/Modules/Evrial.lua" />
+		<Item href="Scripts/Modules/Hykhdun.lua" />
+		<Item href="Scripts/Modules/Bogatyr.lua" />
+		<Item href="Scripts/Modules/DiDuser.lua" />
+		<Item href="Scripts/Modules/Dragon.lua" />
+		<Item href="Scripts/Modules/AtZako.lua" />
+		<Item href="Scripts/Modules/Kayradzh.lua" />
+		<Item href="Scripts/Modules/Iero.lua" />
+		<Item href="Scripts/Init.lua" />
+	</ScriptFileRefs>
+</UIAddon>
