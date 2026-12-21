@@ -2,10 +2,10 @@
 <UIAddon>
 	<Name>ModernBossMod</Name>
 	<Author>Hersir</Author>
-	<Version>0.9.0</Version>
+	<Version>0.9.1</Version>
 	<userAddonInfo>
 		<author>Hersir</author>
-		<version>0.9.0</version>
+		<version>0.9.1</version>
 	</userAddonInfo>
 	<Desc>BigWigs-style boss encounter warnings for Allods Online.</Desc>
 	<AutoStart>true</AutoStart>
