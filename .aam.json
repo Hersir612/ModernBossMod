@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "name": "ModernBossMod",
+  "addonDir": "src/ModernBossMod",
+  "versionStamp": {
+    "manifest": true,
+    "lua": [
+      {
+        "file": "Scripts/Globals.lua",
+        "assignment": "local VERSION"
+      }
+    ]
+  }
+}
