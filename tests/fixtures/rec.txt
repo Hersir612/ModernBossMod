@@ -54,3 +54,14 @@ REC 0.000 E who="Мирах" id=21 boss=1 diff=HARD zone="Raid_11_0_Citadel_Segm
 REC 6.789 C key=elecblast id=21 dur=3.0 who="Мирах" name="Электрический взрыв" kind=spell rid=740132049 mod="Мирах"
 REC 20.989 C key=elecblast id=21 dur=3.0 who="Мирах" name="Электрический взрыв" kind=spell rid=740132049 mod="Мирах"
 REC 23.000 X WIPE diff=HARD mod="Мирах"
+REC 0.0 E mod="Иранох" who="Иранох" id=10 boss=1 diff=? zone="Цитадель Нихаза"
+REC 0.0 H 98 id=10
+REC 0.9 C key=darkburst id=10 dur=2.5 who="Иранох" name="Всплеск тьмы"
+REC 39.6 C key=darkburst id=10 dur=2.5 who="Иранох" name="Всплеск тьмы"
+REC 53.6 S 2 mod="Иранох"
+REC 65.1 C key=banish id=10 dur=3.0 who="Иранох" name="Изгнание"
+REC 86.3 X WIPE mod="Иранох" diff=?
+REC 0.000 E who="Иранох" id=11 boss=1 diff=HARD zone="Цитадель Нихаза" diffSource=citadel stage=1 mod="Иранох"
+REC 0.200 H 98 mod="Иранох"
+REC 7.100 C key=darkburst id=11 dur=2.5 who="Иранох" name="Всплеск тьмы" mod="Иранох"
+REC 56.300 X WIPE mod="Иранох" diff=HARD

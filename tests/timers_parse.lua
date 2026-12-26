@@ -45,5 +45,11 @@ has('dragontongue  [cast]  "Драконье наречие" · Мирах — �
 hasNot("6.789", "partial pull has no reliable first use")
 has("стадия 2, повторы: оценка -, медиана 14.2", "partial pull keeps same-stage intervals")
 
+has("== Иранох / HARD — боёв: 2, побед: 0", "Citadel instance name in legacy REC")
+has("стадия 1, первое: оценка - | 7.1", "modern full pull is authoritative")
+hasNot("первое: оценка - | 0.9", "98% opening is excluded")
+has("стадия 1, повторы: оценка -, медиана 38.7", "late opening keeps intervals")
+has("стадия 2, первое: оценка - | 11.5", "late opening keeps observed phase changes")
+
 print(string.format("timers parse: %d passed, %d failed", pass, fail))
 os.exit(fail == 0 and 0 or 1)

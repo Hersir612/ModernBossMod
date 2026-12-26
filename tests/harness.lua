@@ -841,11 +841,14 @@ do
 	ok(PE_ON(event, 740) and not PE_ON(event, 741), "only visible party members begin with a claim")
 	members = { { id = 741, name = { ws = "B" } } }
 	FIRE("EVENT_GROUP_CHANGED", {})
-	FIRE("EVENT_UNITS_CHANGED", { spawned = { 741 }, despawned = { 740 } })
 	PUMP(100)
 	ok(not PE_ON(event, 740) and PE_ON(event, 741), "the roster releases the old ID and claims the new one")
+	members = { { id = 740 } }
+	FIRE("EVENT_RAID_CHANGED", {})
+	PUMP(100)
+	ok(PE_ON(event, 740) and not PE_ON(event, 741), "raid change alone refreshes claims")
 	FIRE("EVENT_OBJECT_COMBAT_STATUS_CHANGED", { objectId = 700, inCombat = false })
-	ok(not PE_ON(event, 741), "closing the encounter releases the new ID")
+	ok(not PE_ON(event, 740), "closing the encounter releases the new ID")
 	group.IsExist, group.GetMembers = oldExist, oldMembers
 end
 
@@ -1154,6 +1157,8 @@ do
 	end
 	local function logged(fragment) return countLogged(fragment) > 0 end
 	local mod = ModernBossMod:GetBoss(L.BOSS_BARTOSH)
+	local originalHealth, hp = object.GetHealthInfo, 100
+	object.GetHealthInfo = function() return { valuePercents = hp } end
 	local boss, add = 900, 901
 	local event = "EVENT_UNIT_DAMAGE_RECEIVED"
 	local update = "EVENT_UNIT_DAMAGE_RECEIVED_UPDATE"
@@ -1196,6 +1201,13 @@ do
 	ok(PE_ON(event, 42), "damage claim on the avatar during a recorded Bartosh pull")
 	ok(PE_EN(update, 42) == 0, "the native update filter inherits the one base personal claim")
 	ok(forecast("hound") and forecast("hound").len == 27 and not forecast("blast"), "hound is timed and the opening blast is live")
+	ok(forecast("hungry") and forecast("hungry").len == 13, "hungry first forecast")
+	cast("hungry")
+	ok(not forecast("hungry") and liveCast("hungry"), "hungry cast replaces forecast")
+	__names[902] = Locales.rus.MOBS_CASTERS_BARTOSH.proryv
+	cast("proryv", nil, 902)
+	buff("rec_shadowdance", 902)
+	buff("rec_shadowdance", 902)
 	PUMP(1000)
 	cast("blast")
 	buff("blast")
@@ -1281,6 +1293,8 @@ do
 	ok(not PE_ON(event, 42) and not forecast("sparkdrink") and not liveBars[mod], "wipe releases the claim and bars")
 	FIRE("EVENT_SECOND_TIMER")
 
+	ok(countLogged(" B key=rec_shadowdance id=902") == 2 and not PE_ON("EVENT_OBJECT_BUFF_ADDED", 902),
+		"record every observed shadow dance and release the add")
 	local phases = MBM_db.global.timerSamples[mod.moduleName].NORMAL
 	ok(#phases[1].blast.ints == 2 and phases[1].blast.ints[1] == 20.5 and phases[1].blast.ints[2] == 20.5,
 		"the live event and its echo are counted once at the corrected time")
@@ -1363,6 +1377,11 @@ do
 	MBM_handleSlash("scan off")
 	leave()
 	setTarget(nil)
+	hp = 70
+	pull()
+	ok(mod.partial and not forecast("hungry") and not forecast("hound"), "late Bartosh has no opening forecasts")
+	leave()
+	object.GetHealthInfo = originalHealth
 	disableModule(mod)
 	mod.abilityResourceIds = originalResourceIds
 	__battle = nil
@@ -1386,6 +1405,9 @@ do
 end
 
 dofile("tests/encounters.lua")(ok, fakeResource, function(boss, id) return liveBars[boss] and liveBars[boss][id] end, setTarget, _chat)
+dofile("tests/raid2612.lua")(ok, bars, liveBars)
+dofile("tests/grigoriy.lua")(ok, fakeResource, function(boss, id) return liveBars[boss] and liveBars[boss][id] end)
 dofile("tests/raid.lua")(ok)
+dofile("tests/consumables.lua")(ok)
 print(string.format("\n%d passed, %d failed", pass, fail))
 os.exit(fail == 0 and 0 or 1)

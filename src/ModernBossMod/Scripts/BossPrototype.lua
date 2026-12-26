@@ -169,7 +169,7 @@ end
 
 --- Сложность текущего рейда: "EASY"/"NORMAL"/"HARD" или nil (не определена).
 function mbmDifficulty()
-	if MBM_currentZone and MBM_currentZone:match("^Raid_11_0_Citadel_Segment_0[2-5]$") then
+	if MBM_currentZone and MBM_indexOf(MBM_CITADEL_ZONES, MBM_currentZone) then
 		return "HARD", "citadel"
 	end
 	-- В Обсерватории сложность per-boss: matchMaking даёт лишь инстанс-дефолт. Приоритет —
@@ -385,7 +385,7 @@ function bossPrototype:Wipe()
 end
 
 --- Сброс боевого состояния (общий для Win/Wipe).
-function bossPrototype:Reset(isWipe)
+function bossPrototype:Reset(isWipe, result)
 	local wasEngaged = self.engaged
 	mbmTimersEnd(self)   -- замеры боя -> выученное (до сброса: сложность ещё известна)
 	self.engaged = false
@@ -409,7 +409,7 @@ function bossPrototype:Reset(isWipe)
 	mbmCloseProximity(self) -- закрыть только если владелец — этот модуль
 	mbmCloseInfo(self)
 	if MBM_recMode and wasEngaged then
-		mbmRecEnd(self, isWipe and "WIPE" or "WIN", common.GetAbsTimeMs())
+		mbmRecEnd(self, result or (isWipe and "WIPE" or "WIN"), common.GetAbsTimeMs())
 	end
 	mbmEncounterEnded(self)
 end
@@ -682,7 +682,7 @@ function bossPrototype:OnDisable()
 	if not self.enabled then return end
 	-- выключение посреди боя (вайп + смена зоны) — это тоже конец боя: полосы, плагины,
 	-- заявки и буфер TargetMessage снимает Reset, иначе они переживают модуль
-	if self.engaged then self:Reset(true) end
+	if self.engaged then self:Reset(true, self.OnMobEnd and "CUT" or nil) end
 	self.enabled = false
 	self.stage   = 0
 	-- OnBossEnable регистрирует HP-триггеры заново — старые не копим

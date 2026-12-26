@@ -1,14 +1,14 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
---------------------------------------------------------------------------------
--- Modules/Skitalec.lua — Скиталец (Обсерватория, недельный «оборот»). Скелет из лога.
--- WORLD-модуль (зона Обсерватории не резолвится), заводится по имени «Скиталец».
--- Данные сняты на ОБЫЧНОМ режиме; механики — догадки до боя.
---------------------------------------------------------------------------------
 
 local mod = ModernBossMod:NewBoss(L.BOSS_SKITALEC, L.INSTANCE_OBSERVATORY)
 if not mod then return end
 
 mod.order = 3
+mod.latePullHP = 98
+mod.replaceMissingBoss = true
+mod.timers = {
+	collapse = { source = "buff", difficulty = "NORMAL", first = 10, cd = 30 },
+}
 mod:RegisterEnableMob(L.BOSS_SKITALEC)
 
 mod.spellNames = Locales.rus.SN_SKITALEC   -- имена в rus.lua (cp1251-перекодировка CI)
@@ -63,5 +63,17 @@ function mod:OnPull(args)
 	self:StackMessage("pull", args.objectId, args.stackCount)
 end
 
-function mod:OnWin()  end
-function mod:OnWipe() end
+function mod:OnResume()
+	self:SetStage(1)
+end
+
+-- Последний процент HP и исчезновение с моста не доказывают исход боя.
+function mod:WaitForDeath(id)
+	return id == self.bossId
+end
+
+function mod:OnMobEnd(id, _name, dead)
+	if dead then self:Win()
+	elseif object.IsExist(id) then self:Wipe()
+	else self:Reset(true, "CUT") end
+end

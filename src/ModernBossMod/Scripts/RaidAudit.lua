@@ -55,6 +55,15 @@ local function clean(name)
 	return (FromWS(name):gsub("<[^>]+>", ""):match("^%s*(.-)%s*$"))
 end
 
+-- Short procs can have the same generic stat names as provisions.
+function R.foodDuration(buff)
+	return not buff.durationMs or buff.durationMs >= 600000
+end
+
+function R.buffName(buff)
+	if buff.name and buff.isPositive ~= false then return clean(buff.name) end
+end
+
 local function aspects(name)
 	return name == L.ASPECT_DEFENSE or name == L.ASPECT_HEALING
 		or name == L.ASPECT_ASSAULT or name == L.ASPECT_SUPPORT
@@ -66,16 +75,13 @@ local function effects(id, map, artifacts)
 	if not buffs then return L.RAID_UNKNOWN, nil end
 	local counts, seen, aspect, active = { food = 0, flask = 0, shop = 0 }, {}, nil, {}
 	for _, b in pairs(buffs) do
-		if b.name and b.isPositive ~= false then
-			local name = clean(b.name)
+		local name = R.buffName(b)
+		if name then
 			if aspects(name) then aspect = name end
 			local kind = map[name]
-			if kind and not seen[name] then
-				-- Short procs can have the same generic stat names as provisions.
-				if kind ~= "food" or not b.durationMs or b.durationMs >= 600000 then
-					counts[kind] = counts[kind] + 1
-					seen[name] = true
-				end
+			if kind and not seen[name] and (kind ~= "food" or R.foodDuration(b)) then
+				counts[kind] = counts[kind] + 1
+				seen[name] = true
 			end
 			if artifacts[name] then active[#active + 1] = name end
 		end

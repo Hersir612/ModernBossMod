@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --------------------------------------------------------------------------------
--- Modules/Vdova.lua — Пурпурная Вдова (Дворец Садрок, рейд Raid_16_0, босс 2/3).
+-- Modules/Vdova.lua — Пурпурная Вдова (Дворец Садрок, рейд Raid_16_0, босс 2/4).
 --
 -- Собран из /mbm scan. КАСТЫ босса подтверждены логом (билд с поллингом mob-action):
 --   Притягательность 2.5с, Запасной вариант 3с, Пробуждение сада 15с (длинный — фаза),
@@ -17,7 +17,7 @@
 local mod = ModernBossMod:NewBoss(L.BOSS_VDOVA, "Raid_16_0")
 if not mod then return end
 
-mod.order = 2  -- порядок в энкаунтере (2/3): Бричка -> Вдова -> Бартош
+mod.order = 2  -- порядок в энкаунтере (2/4): Бричка -> Вдова -> Бартош -> Григорий
 
 mod:RegisterEnableMob(L.BOSS_VDOVA)
 
@@ -43,6 +43,11 @@ function mod:GetOptions()
 		{ "gardenwake", "CASTBAR", "EMPHASIZE" },  -- 15с — критичная фаза
 		{ "veil",       "CASTBAR" },
 		{ "budcast",    "CASTBAR" },
+		{ "repulse", "CASTBAR" },
+		{ "widowfun", "CASTBAR" },
+		{ "vengeheart", "CASTBAR" },
+		{ "purplemist", "CASTBAR" },
+		{ "acidsea", "CASTBAR" },
 		{ "snarecast",  "CASTBAR" },
 		-- фаза
 		"webmistress",
@@ -71,6 +76,11 @@ function mod:OnBossEnable()
 	self:RegisterCast("gardenwake", "OnCast")
 	self:RegisterCast("veil",       "OnCast")
 	self:RegisterCast("budcast",    "OnCast")
+	self:RegisterCast("repulse", "OnCast")
+	self:RegisterCast("widowfun", "OnCast")
+	self:RegisterCast("vengeheart", "OnCast")
+	self:RegisterCast("purplemist", "OnCast")
+	self:RegisterCast("acidsea", "OnCast")
 	self:RegisterCast("snarecast",  "OnCast")
 	-- фаза/баффы
 	self:RegisterBuff("webmistress", "OnBossSignal")

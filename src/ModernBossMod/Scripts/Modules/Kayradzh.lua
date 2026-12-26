@@ -12,6 +12,8 @@ mod.order = 12
 mod:RegisterEnableMob(unpack(Locales.rus.MOBS_KAYRADZH))
 mod.spellNames = Locales.rus.SN_KAYRADZH
 
+mod.buffMobs = { flight = L.BOSS_KAYRADZH }
+
 mod.optionHeaders = {
 	grab     = L.HDR_CASTS,
 	acoustic = L.HDR_STATES,
@@ -25,10 +27,12 @@ function mod:GetOptions()
 		{ "demonrage", "MESSAGE", "EMPHASIZE" },
 		"disharmony",
 		{ "tantrum", "MESSAGE", "EMPHASIZE" },   -- истерика
+		"flight",
 	}
 end
 
 function mod:OnBossEnable()
+	self:RegisterBuff("flight", "OnBossSignal")
 	self:RegisterCast("grab",      "OnCast")
 	self:RegisterCast("pierce",    "OnCast")
 	self:RegisterBuff("acoustic",  "OnBossSignal")
@@ -45,6 +49,11 @@ function mod:OnCast(args)
 end
 
 function mod:OnBossSignal(args)
+	if args.key == "flight" then
+		if not args.removed then self:Message(args.key, "orange") end
+		self:BuffBar(args)
+		return
+	end
 	if args.removed then return end
 	local emph = (args.key == "tantrum" or args.key == "demonrage")
 	self:Message(args.key, emph and "red" or "orange")

@@ -23,7 +23,10 @@ local DEFAULT_SETTINGS = {
 	showTactics   = true,
 	roleHints     = true,
 	proximityOn   = true,   -- радар близости (Proximity)
-	raid = { food = "", flask = "", shop = "", artifacts = "", minimum = 0, receiveMarks = false },
+	raid = {
+		food = "", flask = "", shop = "", artifacts = "", minimum = 0, receiveMarks = false,
+		consumablesRaid = true, consumablesGroup = false,
+	},
 
 	bars = {
 		width  = 180,  height = 18,          -- обычная полоса

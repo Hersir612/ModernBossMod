@@ -183,4 +183,5 @@ function mbmAnchorsInit()
 	mbmAnchorRegister("countdown",    L.ANCHOR_COUNTDOWN,       0, -130,  96, 60, mover(function() return wtCountdownText end))
 	mbmAnchorRegister("proximity",    L.ANCHOR_PROXIMITY,    -450, -150, 240, 80, mover(function() return wtProximityFrame end))
 	mbmAnchorRegister("infobox",      L.ANCHOR_INFOBOX,      -450,   40, 340, 146, mover(function() return wtInfoBoxFrame end))
+	mbmAnchorRegister("consumables", L.CONS_TITLE, 410, 40, 360, 146, mover(function() return MBM_opt.raid.consumablesFrame end))
 end

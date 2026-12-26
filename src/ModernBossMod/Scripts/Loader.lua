@@ -4,6 +4,14 @@
 -- Резидентная часть (роутер) слушает всегда; включаются только модули зоны.
 --------------------------------------------------------------------------------
 
+-- У сегментов общий набор модулей. При недоступной карте тот же рейд
+-- определяется по имени инстанса. Первый сегмент остаётся ключом меню.
+MBM_CITADEL_ZONES = {
+	"Raid_11_0_Citadel_Segment_02", "Raid_11_0_Citadel_Segment_03",
+	"Raid_11_0_Citadel_Segment_04", "Raid_11_0_Citadel_Segment_05",
+	L.INSTANCE_CITADEL,
+}
+
 -- Идентификатор текущего LFG-инстанса по matchMaking. Нужен для инстансов БЕЗ своей
 -- карты: у Обсерватории cartographer отдаёт map.sysName="ZonesMapUnknown", поэтому по
 -- карте её не отличить от любого другого «безкарточного» места, и модули приходилось
@@ -40,29 +48,39 @@ function mbmCurrentZone()
 	local info = cartographer.GetCurrentZoneInfo()
 	local map  = type(info) == "table" and info.zonesMapId
 		and cartographer.GetZonesMapInfo(info.zonesMapId)
-	if type(map) == "table" then
+	if type(map) == "table" and not map.isUnknown then
 		local sn = map.sysName
 		if type(sn) == "string" and sn ~= "" and sn ~= "ZonesMapUnknown" then return sn end
 	end
 	-- карта не резолвится -> инстанс-ивент (иначе модуль пришлось бы вешать на world)
 	local inst = mbmCurrentInstance()
 	if inst then return inst end
-	-- слабые фолбэки: служебное имя зоны, затем локализованное имя карты
-	if type(info) == "table" and type(info.sysZoneName) == "string" and info.sysZoneName ~= "" then
-		return info.sysZoneName
-	end
+	-- Второй результат отмечает слабые подсказки на время загрузки карты.
+	local sys = type(info) == "table" and info.sysZoneName
+	if type(sys) == "string" and sys ~= "" and sys ~= "ZonesMapUnknown" then return sys, true end
 	if type(map) == "table" and map.name then
 		local s = FromWS(map.name)
-		if type(s) == "string" and s ~= "" then return s end
+		if type(s) == "string" and s ~= "" and s ~= "ZonesMapUnknown" then return s, true end
 	end
-	return nil
+	return nil, true
 end
 
 --- Пересчитать включённые модули под текущую зону. force — пересчитать, даже если
 --- зона та же (аддон только что включили, /mbm demo выключили).
-function mbmReloadZoneModules(force)
-	local zone = mbmCurrentZone()
-	if zone == MBM_currentZone and not force then return end
+local function reloadZone(force, pending)
+	local zone, weak = mbmCurrentZone()
+	if not force then
+		if zone == MBM_currentZone then return end
+		if MBM_currentZone and MBM_indexOf(MBM_CITADEL_ZONES, MBM_currentZone) then
+			if pending and weak and not MBM_modulesByZone[zone] then return end
+			if zone and MBM_indexOf(MBM_CITADEL_ZONES, zone) then
+				-- Не прерывать бой, запись и подписки при смене сегмента.
+				MBM_currentZone = zone
+				if not MBM_inEncounter then mbmResumeEncounter() end
+				return
+			end
+		end
+	end
 	MBM_currentZone = zone
 	mbmResetDifficulty()
 	mbmCancelDiscovery()
@@ -86,7 +104,22 @@ function mbmReloadZoneModules(force)
 	log("zone ->", tostring(zone), "enabled:", #MBM_enabledModules)
 end
 
---- Хэндлер EVENT_AVATAR_ZONE_CHANGED.
+local recheck
+function mbmReloadZoneModules(force)
+	if recheck then ModernBossMod:CancelTimer(recheck); recheck = nil end
+	reloadZone(force, false)
+end
+
+-- Серверное событие может опередить обновление клиентской карты. После
+-- серии событий ещё раз читаем карту, даже если первое чтение дало старую зону.
 function MBM_OnZoneChanged()
-	mbmReloadZoneModules()
+	if MBM_demoMode or not settings.enabled then return end
+	if recheck then ModernBossMod:CancelTimer(recheck) end
+	reloadZone(false, true)
+	recheck = ModernBossMod:ScheduleTimer(function()
+		recheck = nil
+		if not MBM_demoMode and settings.enabled and avatar.IsExist() then
+			reloadZone(false, false)
+		end
+	end, 1)
 end

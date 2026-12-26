@@ -117,16 +117,18 @@ function mbmRenderTactics(mod, preview)
 	local phase = mod.tactics[stage]
 	if not phase or not (preview or settings.showTactics) then mbmCloseInfo(mod); return end
 	MBM_info.preview, MBM_info.rendering = preview, true
-	mbmOpenInfo(mod, string.format(L.HINT_PHASE, mod.title, stage))
+	mbmOpenInfo(mod, phase.title or string.format(L.HINT_PHASE, mod.title, stage))
 	local n = 0
 	local function add(text, color, value)
 		n = n + 1
 		mbmSetInfoLine(n, text, value, color or "action")
 	end
 	if not preview and mod.TacticValues then mod:TacticValues(add) end
-	for _, text in ipairs(phase) do add(text) end
-	if phase.danger then add(phase.danger, "danger") end
-	if settings.roleHints then renderRole(phase, mbmMyRole() or (preview and "TANK"), add) end
+	if not mod.hardTactics or mod:Hard() then
+		for _, text in ipairs(phase) do add(text) end
+		if phase.danger then add(phase.danger, "danger") end
+		if settings.roleHints then renderRole(phase, mbmMyRole() or (preview and "TANK"), add) end
+	end
 	mbmClearInfoFrom(n + 1)
 	MBM_info.rendering = nil
 	if MBM_info.rows ~= n then resize(n) end

@@ -56,8 +56,16 @@ return function(ok, resource, bar, setTarget, chat)
 	pull(L.BOSS_HEDUS)
 	cast(nil, 2000, "Яростный натиск")
 	ok(count(messages, L.HEDUS_CLEANSE) == 1, "old scan without a resource ID")
-	for _, pct in ipairs({ 78, 75, 58, 55, 38, 35 }) do hp = pct; tick(400) end
+	local summon = cd("summon")
+	for _, pct in ipairs({ 78, 75 }) do hp = pct; tick(400) end
+	ok(summon and summon.len == 29 and cd("summon") == summon, "summon forecast survives the first wave")
+	for _, pct in ipairs({ 58, 55, 38, 35 }) do hp = pct; tick(400) end
 	ok(mod.stage == 4 and #messages == 8, "three early warnings and three waves")
+	leave()
+
+	hp = 70
+	combat(boss, true)
+	ok(mod.partial and mod.stage == 2 and not cd("summon"), "late direct pull skips the opening summon")
 	leave()
 
 	-- A missing combat event, followed by two failed name reads.
@@ -70,7 +78,7 @@ return function(ok, resource, bar, setTarget, chat)
 	__names[boss] = L.BOSS_HEDUS
 	tick(800)
 	local seen = #messages
-	ok(mod.engaged and mod.partial and mod.stage == 4 and MBM_info.open, "second retry restores final wave")
+	ok(mod.engaged and mod.partial and mod.stage == 4 and MBM_info.open and not cd("summon"), "second retry restores final wave")
 	setTarget(boss)
 	combat(boss, true)
 	tick(400)
@@ -81,6 +89,8 @@ return function(ok, resource, bar, setTarget, chat)
 	pull(L.BOSS_HEDUS)
 	hp = 78; tick(400)
 	ok(#messages == 2, "repull re-arms early warnings")
+	cast(nil, 2000, mod.spellNames.summon)
+	ok(not cd("summon"), "summon consumes the forecast")
 	leave()
 	setTarget(nil)
 
@@ -139,7 +149,7 @@ return function(ok, resource, bar, setTarget, chat)
 	FIRE("EVENT_SECOND_TIMER")
 	ok(count(logs, "stack=2 caster=5101 sys=\"runetest\"") >= 3 and count(logs, " R key=rune") == 3,
 		"anonymous rune diagnostics include changes and removals")
-	ok(count(logs, "reason=name") == 1 and count(logs, "diffSource=citadel") == 6, "one recording per pull")
+	ok(count(logs, "reason=name") == 1 and count(logs, "diffSource=citadel") == 7 and count(logs, "reason=health") == 1, "one recording per pull")
 
 	-- Late discovery can learn durations in the restored phase.
 	mod, __names[boss], hp = MBM_bossModules[L.BOSS_MIRAH], L.BOSS_MIRAH, 45
@@ -200,7 +210,7 @@ return function(ok, resource, bar, setTarget, chat)
 	ok(count(chat, L.REC_PARTIAL) >= 1, "chat identifies partial record")
 	leave()
 	MBM_handleSlash("rec off")
-	ok(count(logs, " partial=1") == 4 and count(logs," C key=dragontongue") == 2, "session flush and merged casts")
+	ok(count(logs, " partial=1") == 5 and count(logs," C key=dragontongue") == 2, "session flush and merged casts")
 	ok(count(chat, string.format(L.REC_LAST, count(logs, "REC "), mod.moduleName)) == 1, "summary counts queued REC rows")
 	combat(me, false)
 	pull(L.BOSS_IERO)

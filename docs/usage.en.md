@@ -6,7 +6,11 @@ Open settings with `/mbm`. Move the anchors on the bars and messages pages and p
 
 Open raid tools with `/mbm raid`. The leader or an assistant can start a ready check. Reply with `/mbm ready yes` or `/mbm ready no`. Receiving leader markers is opt-in. Applying a native marker item requires confirmation.
 
-In General, use Show tactics and Show tips for my role to customize the InfoBox for Hedus, Avior, Mirah and Iero. Yellow lines suggest actions, red lines warn of danger and blue lines give advice for your role. If your aspect is unknown, the panel shows general advice. Use Test info box to preview Mirah’s first phase.
+When the leader starts a ready check, Raid consumables opens for ten seconds if any buffs are missing or have less than five minutes left. Configure parties and raids separately in `/mbm raid`. Only raid checks are enabled by default.
+
+During the Grigoriy encounter, the InfoBox shows the health of three captives. On HARD, stop damaging the Weeper while Echo is active. Even after your own dispel, check that Echo has ended before resuming attacks.
+
+In General, use Show tactics and Show tips for my role to customize the InfoBox for Grigoriy on HARD, Hedus, Avior, Mirah and Iero. Yellow lines suggest actions, red lines warn of danger and blue lines give advice for your role. If your aspect is unknown, the panel shows general advice. Use Test info box to preview Mirah’s first phase.
 
 A question mark next to Black Fire on Avior indicates a tentative forecast. Check Mirah’s rune pattern yourself. A question mark in place of Iero’s portal time means the remaining time is unknown.
 

@@ -1,12 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
-local CITADEL = {
-	"Raid_11_0_Citadel_Segment_02", "Raid_11_0_Citadel_Segment_03",
-	"Raid_11_0_Citadel_Segment_04", "Raid_11_0_Citadel_Segment_05",
-}
-
 -- Цитадель — только ВЫСОКАЯ сложность (единственный режим): данные = HARD, гейт не нужен.
-local mod = ModernBossMod:NewBoss(L.BOSS_MIRAH, CITADEL)
+local mod = ModernBossMod:NewBoss(L.BOSS_MIRAH, MBM_CITADEL_ZONES)
 if not mod then return end
 
 mod.order = 3

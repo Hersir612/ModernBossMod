@@ -220,6 +220,8 @@ local function bindWidgets()
 		wtProximityText = wtProximityFrame:GetChildChecked("ProximityText", false)
 	end
 
+	MBM_opt.raid.consumablesFrame = mainForm:GetChildChecked("ConsumablesFrame", false)
+
 	-- плагин InfoBox
 	wtInfoBoxFrame = mainForm:GetChildChecked("InfoBoxFrame", false)
 	if wtInfoBoxFrame then
@@ -241,11 +243,11 @@ end
 -- зональную активацию, как делал старый прямой обработчик.
 function ModernBossMod:OnEnable()
 	if mbmSetupAceConfig then mbmSetupAceConfig() end -- options + AceGUI-хост
-	if mbmReloadZoneModules then mbmReloadZoneModules() end
+	MBM_OnZoneChanged()
 	self:RegisterEvent("EVENT_AVATAR_CREATED", function()
 		MBM_opt.raid.reset()
 		mbmResetDifficulty()
-		if mbmReloadZoneModules then mbmReloadZoneModules() end
+		MBM_OnZoneChanged()
 	end)
 end
 
@@ -272,6 +274,7 @@ function mbmApplySettings()
 			mbmCloseInfo(nil)
 		end
 	end
+	MBM_opt.raid.applyConsumables()
 	mbmAnchorsApply()
 	mbmRefreshTactics()
 	if settings and not settings.bars.learnedTimers then mbmTimersHideLearned() end
@@ -299,6 +302,7 @@ function Init()
 
 	-- зона -> модули
 	ModernBossMod:RegisterEvent("EVENT_AVATAR_ZONE_CHANGED", function() MBM_opt.raid.reset(); MBM_OnZoneChanged() end)
+	ModernBossMod:RegisterEvent("EVENT_AVATAR_CLIENT_ZONE_CHANGED", MBM_OnZoneChanged)
 	ModernBossMod:RegisterEvent("EVENT_AVATAR_TARGET_CHANGED", function()
 		if MBM_inEncounter or MBM_scanMode or next(MBM_modulesByMob) then
 			local target = mbmRefreshTarget()

@@ -10,6 +10,7 @@
 		<Item href="Messages/RaidMark.(WidgetTextView).xdb" />
 		<Item href="Plugins/ProximityFrame.(WidgetPanel).xdb" />
 		<Item href="Plugins/InfoBoxFrame.(WidgetPanel).xdb" />
+		<Item href="Plugins/ConsumablesFrame.(WidgetPanel).xdb" />
 		<Item href="Anchors/AnchorHandle.(WidgetPanel).xdb" />
 		<!-- AceGUI-Allods host panel + widget templates (Phase 4; probe pattern) -->
 		<Item href="AceGUI/AceGUIHost.(WidgetPanel).xdb" />

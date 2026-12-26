@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 --------------------------------------------------------------------------------
--- Modules/Bartosh.lua — Бартош (Дворец Садрок, рейд Raid_16_0, босс 3/3).
+-- Modules/Bartosh.lua — Бартош (Дворец Садрок, рейд Raid_16_0, босс 3/4).
 --
 -- Уточнено по логу боя (билд со скан-кастами). Длительности — ЖИВЫЕ из события.
 -- КАСТЫ Бартоша (mob-action, не баффы!): Призрачный взрыв 4с, Голодные удары 2.5с,
@@ -17,7 +17,8 @@
 local mod = ModernBossMod:NewBoss(L.BOSS_BARTOSH, "Raid_16_0")
 if not mod then return end
 
-mod.order = 3  -- порядок в энкаунтере (3/3): Бричка -> Вдова -> Бартош
+mod.latePullHP = 98
+mod.order = 3  -- порядок в энкаунтере (3/4): Бричка -> Вдова -> Бартош -> Григорий
 
 mod:RegisterEnableMob(L.BOSS_BARTOSH)
 
@@ -97,6 +98,7 @@ end
 -- ~27с после пулла и повторяется; период ещё не снят — пока полоса только до первой.
 mod.timers = {
 	hound      = { first = 27 },
+	hungry     = { first = 13 },
 	blast      = { learn = { [1] = true, [2] = true } },
 	sparkdrink = { learn = { [2] = true }, learnFirst = true },
 }
@@ -179,6 +181,7 @@ end
 
 -- «Прорыв» — каст адда «Культистка-убийца» (2.5с).
 function mod:OnProryv(args)
+	if MBM_recMode then self:WatchUnit(args.objectId) end
 	self:Message("proryv", "orange")
 	self:CastBar("proryv", (args.durationMs or 0) / 1000, nil, args.texture, args.progressMs, args.objectId)
 end

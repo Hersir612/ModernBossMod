@@ -5,7 +5,7 @@
 --------------------------------------------------------------------------------
 
 -- Версия аддона (CI release-стадия подставляет номер из тега) ----------
-local VERSION = "0.9.2"
+local VERSION = "0.10.0"
 Global( "ADDON_VERSION", VERSION )
 
 -- Версия настроек (для миграций) ---------------------------------------------
@@ -105,6 +105,7 @@ Global("MBM_aceConfigReady", false)
 -- Текущее состояние боя -------------------------------------------------------
 Global("MBM_inEncounter", false)
 Global("MBM_currentZone", nil)
+Global("MBM_CITADEL_ZONES", nil)
 -- Per-boss сложность Обсерватории (matchMaking отдаёт лишь инстанс-дефолт). Ставится на
 -- engage по hard-баффу «Вызов» на боссе (+ перк-бафф аватара для normal/easy). См.
 -- mbmDetectObsDifficulty (EventRouter) и override в mbmDifficulty (BossPrototype).

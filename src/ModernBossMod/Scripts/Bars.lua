@@ -422,11 +422,11 @@ end
 -- Ключ текста времени: меняется тогда же, когда меняется сам текст fmtRemainingMs
 -- (минуты / секунды / десятые). Тик идёт 10 раз в секунду, а текст «25s» живёт секунду
 -- и «3m» — минуту: формат, ToWString и SetVal нужны только на смене ключа.
+local floor = math.floor
 local function timeKey(ms)
-	local s = ms / 1000
-	if s >= 60 then return 100000 + math.floor(s / 60 + 0.5) end
-	if s >= 10 then return 10000 + math.floor(s + 0.5) end
-	return math.floor(s * 10)
+	if ms < 10000 then return floor(ms / 100) end
+	if ms < 60000 then return 10000 + floor(ms / 1000 + 0.5) end
+	return 100000 + floor(ms / 60000 + 0.5)
 end
 
 function mbmRenderBars(nowMs)

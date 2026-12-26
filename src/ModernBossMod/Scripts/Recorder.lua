@@ -48,11 +48,15 @@ local function putDamage(mod, fight, hit, stage)
 		hit.name), hit.kind, hit.resourceId)
 end
 
+local function recordsDamage(mod)
+	return mod.recordDamage and (mod.bossId or mod.recordDamage == "encounter")
+end
+
 local function recordDamage(params)
 	if not (damageFilter and params and params.targetId == damageFilter.targetId) then return end
 	local hit
 	for mod, fight in pairs(fights) do
-		local active = mod.recordDamage and mod.bossId
+		local active = recordsDamage(mod)
 		local owned = active and damageBelongsTo(mod, params)
 		if active and (owned or params.sequenceId) then
 			if not hit then
@@ -98,7 +102,7 @@ end
 local function updateDamageClaim()
 	local target
 	for mod in pairs(fights) do
-		if mod.recordDamage and mod.bossId then
+		if recordsDamage(mod) then
 			target = avatar.IsExist() and avatar.GetId() or nil
 			break
 		end
@@ -211,6 +215,14 @@ function mbmRecFinalize()
 		for mod in pairs(fights) do mbmRecEnd(mod, "CUT", nowMs) end
 	end
 	mbmRecFlush()
+end
+
+function mbmRecMob(mod, id, name, event)
+	local fight = fights[mod]
+	if fight then
+		put(mod, fight, common.GetAbsTimeMs(), "M", string.format('event=%s id=%s who="%s" stage=%d',
+			event, tostring(id), name, mod.stage))
+	end
 end
 
 function mbmRecStage(mod, stage, nowMs)

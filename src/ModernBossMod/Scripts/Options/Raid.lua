@@ -54,7 +54,7 @@ local function readyLabel()
 	return R.summary(api, info, true) .. "  >"
 end
 
-local function readyEvent(event)
+local function readyEvent(event, params)
 	if not settings.enabled then return end
 	local dialog = LibStub("AceConfigDialog-Allods", true)
 	if dialog and dialog.OpenFrames.ModernBossMod then dialog:RefreshButtons("ModernBossMod") end
@@ -63,6 +63,7 @@ local function readyEvent(event)
 	if not api then return end
 	local info = api.GetReadyCheckInfo()
 	if event == "EVENT_READY_CHECK_STARTED" then
+		R.checkConsumables(api, (params and params.initiatorId) or (info and info.isInProgress and info.initiatorId))
 		if info and stateFor(info, avatar.GetUniqueId()) == READY_CHECK_READY_STATE_UNKNOWN then
 			chatSay(L.RAID_PROMPT)
 		end
@@ -73,18 +74,20 @@ end
 
 function R.reset()
 	report = nil
+	R.hideConsumables()
 	R.resetGear()
 	R.forgetNative()
 	R.clear()
+end
+
+function R.invalidateReport()
+	report = nil
 end
 
 function R.register()
 	ModernBossMod:RegisterEvent("EVENT_READY_CHECK_STARTED", readyEvent)
 	ModernBossMod:RegisterEvent("EVENT_READY_CHECK_ENDED", readyEvent)
 	ModernBossMod:RegisterEvent("EVENT_READY_CHECK_INFO_CHANGED", readyEvent)
-	local function invalidate() report = nil end
-	ModernBossMod:RegisterEvent("EVENT_RAID_CHANGED", invalidate)
-	ModernBossMod:RegisterEvent("EVENT_GROUP_CHANGED", invalidate)
 	ModernBossMod:RegisterEvent("EVENT_RAID_DISAPPEARED", R.reset)
 	ModernBossMod:RegisterEvent("EVENT_GROUP_DISAPPEARED", R.reset)
 	ModernBossMod:RegisterEvent("EVENT_INSPECT_STARTED", R.inspectionStarted)
@@ -226,6 +229,10 @@ O.pages.raid = function(ACH)
 	a.ground = ACH:Execute(L.RAID_GROUND, nil, 24, function() R.mark(markNumber, true) end)
 	a.clear = ACH:Execute(L.RAID_CLEAR, nil, 25, R.clear)
 	a.receiveMarks = ACH:Toggle(L.RAID_RECEIVE, nil, 26, nil, nil, "full", get, set)
+	a.consumables = ACH:Header(L.CONS_TITLE, 27)
+	a.consumablesRaid = ACH:Toggle(L.CONS_RAID, L.CONS_HINT, 28, nil, nil, "full", get, set)
+	a.consumablesGroup = ACH:Toggle(L.CONS_GROUP, L.CONS_HINT, 29, nil, nil, "full", get, set)
+	a.anchors = O.anchorsButton(ACH, 30)
 	controls(ACH, a)
 	for _, key in ipairs({ "start", "yes", "no", "mark", "ground", "clear" }) do a[key].width = 0.32 end
 	for _, key in ipairs({ "status", "refresh", "run", "inspect" }) do a[key].width = 0.48 end

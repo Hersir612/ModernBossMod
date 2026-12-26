@@ -1,15 +1,13 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
-local CITADEL = {
-	"Raid_11_0_Citadel_Segment_02", "Raid_11_0_Citadel_Segment_03",
-	"Raid_11_0_Citadel_Segment_04", "Raid_11_0_Citadel_Segment_05",
-}
-
 -- Цитадель — только ВЫСОКАЯ сложность (единственный режим): данные = HARD, гейт не нужен.
-local mod = ModernBossMod:NewBoss(L.BOSS_HEDUS, CITADEL)
+local mod = ModernBossMod:NewBoss(L.BOSS_HEDUS, MBM_CITADEL_ZONES)
 if not mod then return end
 
+mod.latePullHP = 98
 mod.order = 1
+-- The first summon was observed at 29–32s, after the 75% transition.
+mod.timers = { summon = { first = 29, keep = { [2] = true } } }
 mod:RegisterEnableMob(L.BOSS_HEDUS)
 
 mod.spellNames = Locales.rus.SN_HEDUS

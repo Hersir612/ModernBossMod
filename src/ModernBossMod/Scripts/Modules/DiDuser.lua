@@ -19,6 +19,8 @@ mod.castMobs = {
 	passrush = { [family[3]] = true, [family[5]] = true },
 }
 
+mod.buffMobs = { greedygaze = family[1] }
+
 mod.optionHeaders = {
 	shadowburst = L.HDR_FAMILY_CASTS,
 	bloodrage   = L.HDR_STATES,
@@ -34,10 +36,12 @@ function mod:GetOptions()
 		{ "bloodrage", "MESSAGE", "EMPHASIZE" },  -- ярость
 		{ "bloodball", "MESSAGE" },
 		"painloss",                     -- стак на Арманде
+		"greedygaze",
 	}
 end
 
 function mod:OnBossEnable()
+	self:RegisterBuff("greedygaze", "OnBossSignal")
 	self:RegisterCast("shadowburst", "OnCast")
 	self:RegisterCast("bloodrush",   "OnCast")
 	self:RegisterCast("darkjoy",     "OnCast")
@@ -55,6 +59,11 @@ function mod:OnCast(args)
 end
 
 function mod:OnBossSignal(args)
+	if args.key == "greedygaze" then
+		if not args.removed then self:Message(args.key, "orange") end
+		self:BuffBar(args)
+		return
+	end
 	if args.removed then return end
 	self:Message(args.key, "orange")
 	local secs = (args.durationMs or 0) / 1000

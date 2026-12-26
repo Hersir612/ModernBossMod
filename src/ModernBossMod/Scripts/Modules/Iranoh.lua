@@ -1,22 +1,27 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
---------------------------------------------------------------------------------
--- Modules/Iranoh.lua — Иранох (Цитадель Нихаза, босс 4/4, финал крыла). Скелет из
--- /mbm scan. Богатый набор кастов тьмы; механики уточнить по бою. Все сегменты Цитадели.
---------------------------------------------------------------------------------
-
-local CITADEL = {
-	"Raid_11_0_Citadel_Segment_02", "Raid_11_0_Citadel_Segment_03",
-	"Raid_11_0_Citadel_Segment_04", "Raid_11_0_Citadel_Segment_05",
-}
 
 -- Цитадель — только ВЫСОКАЯ сложность (единственный режим): данные = HARD, гейт не нужен.
-local mod = ModernBossMod:NewBoss(L.BOSS_IRANOH, CITADEL)
+local mod = ModernBossMod:NewBoss(L.BOSS_IRANOH, MBM_CITADEL_ZONES)
 if not mod then return end
 
 mod.order = 4
 mod:RegisterEnableMob(L.BOSS_IRANOH)
 
 mod.spellNames = Locales.rus.SN_IRANOH   -- имена в rus.lua (cp1251-перекодировка CI)
+mod.latePullHP = 98
+-- mods_2612: два полных начала боя. Цикл третьей фазы видели в одной победе.
+mod.timers = {
+	darkburst = { first = 7.1 },
+	darkwaves = { first = 14.1 },
+	elderdark = { first = 26.5 },
+	darkdive = { first = { [2] = 1 } },
+	banish = { first = { [2] = 11.5 } },
+	shockwave = { first = { [2] = 21 } },
+	darkrupture = { first = { [2] = 26.1, [3] = 11.4 }, cd = { [3] = 39.5 } },
+	realcollapse = { first = { [3] = 18.7 }, cd = { [3] = 39.5 } },
+	darkcollapse = { first = { [3] = 28 }, cd = { [3] = 39.5 } },
+	darkspheres = { first = { [3] = 37.3 }, cd = { [3] = 39.5 } },
+}
 mod.castMobs = { shockwave = { [L.BOSS_IRANOH] = true, [Locales.rus.MOBS_IRANOH_PHANTOM] = true } }
 
 function mod:GetOptions()
@@ -32,7 +37,8 @@ function mod:GetOptions()
 		{ "realcollapse",  "CASTBAR", "EMPHASIZE" },  -- убивает в реале
 		{ "darkcollapse",  "CASTBAR", "EMPHASIZE" },  -- убивает во тьме
 		{ "summonphantom", "CASTBAR", "EMPHASIZE" },  -- призыв адда
-		{ "indark", "EMPHASIZE" },              -- стаки «Во тьме» (к 100 = унос)
+		{ "indark", "EMPHASIZE" },
+		{ "darkness", "EMPHASIZE", "FLASH" },
 		{ "phase2", "EMPHASIZE" },
 		{ "phase3", "EMPHASIZE" },
 	}
@@ -50,7 +56,8 @@ function mod:OnBossEnable()
 	self:RegisterCast("realcollapse",  "OnCast")
 	self:RegisterCast("darkcollapse",  "OnCast")
 	self:RegisterCast("summonphantom", "OnCast")
-	self:RegisterStack("indark",       "OnIndark")  -- стаки «Во тьме» (на себе)
+	self:RegisterStack("indark",       "OnIndark")
+	self:RegisterBuff("darkness",      "OnDarkness")
 	self:RegisterHealth(65, "OnPhase2")
 	self:RegisterHealth(35, "OnPhase3")
 end
@@ -68,12 +75,18 @@ function mod:OnCast(args)
 	self:CastBar(args.key, (args.durationMs or 0) / 1000, nil, args.texture, args.progressMs, args.objectId)
 end
 
--- «Во тьме» — стак-дебафф (к 100 = унос в измерение тьмы). Анонс стаков, на МНЕ — персонально.
 function mod:OnIndark(args)
-	self:StackMessage("indark", args.objectId, args.stackCount)
+	if self:Me(args.objectId) then self:StackMessage(args.key, args.objectId, args.stackCount) end
+end
+
+function mod:OnDarkness(args)
+	if args.removed or not self:Me(args.objectId) then return end
+	self:PersonalMessage(args.key)
+	self:PlaySound(args.key, "warning", true)
 end
 
 function mod:OnPhase2()
+	if self.state.hp <= 35 then return end
 	self:SetStage(2)
 	self:Message("phase2", "yellow", self:SpellText("phase2"))
 end

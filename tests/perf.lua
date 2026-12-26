@@ -208,6 +208,12 @@ assert(settings and settings.enabled, "addon did not initialise")
 local function setZone(z, b)
 	zone, battle = z, b
 	fire("EVENT_AVATAR_ZONE_CHANGED", {})
+	-- Один отложенный запрос карты относится к переходу. Сразу после
+	-- него остаются прежние 10 секунд простоя с нулевым бюджетом.
+	resetCounters()
+	frame(1000)
+	assert(api["cartographer.GetCurrentZoneInfo"] == 1 and total(api) <= 4 and total(widget) == 0 and writes == 0,
+		"one bounded zone recheck")
 end
 local function setRoster(n)
 	roster = {}

@@ -139,7 +139,7 @@ local function summarize(fight, group)
 				if not dst then dst = { firsts = {}, ints = {} }; row.phases[stage] = dst end
 				if previous then
 					dst.ints[#dst.ints + 1] = (event.at - previous) / 1000
-				elseif not fight.partial and not phase.first[id] and (stage ~= 1 or fight.bossAt) then
+				elseif not fight.partial and not phase.first[id] and (stage ~= 1 or (fight.bossAt and not fight.latePull)) then
 					phase.first[id] = true
 					dst.firsts[#dst.firsts + 1] = (event.at - phase.at) / 1000
 				end
@@ -175,7 +175,9 @@ local function recLine(text, order)
 		closeFight(mod, "CUT")
 		local bossAt = rest:find("boss=1", 1, true) and t or nil
 		fights[mod] = { diff = rest:match("diff=(%S+)"), bossAt = bossAt, bossOrder = order, events = {},
-			partial = rest:find("partial=1", 1, true), citadel = rest:match('zone="Raid_11_0_Citadel_Segment_0[2-5]"'),
+			partial = rest:find("partial=1", 1, true),
+			legacy = not rest:find("diffSource=", 1, true) and not rest:find("stage=", 1, true),
+			citadel = rest:match('zone="Raid_11_0_Citadel_Segment_0[2-5]"') or rest:find('zone="Цитадель Нихаза"', 1, true),
 			phases = { newPhase(tonumber(rest:match("stage=(%d+)")) or 1, t, order) } }
 		legacyMod = mod
 		return
@@ -186,6 +188,11 @@ local function recLine(text, order)
 		fight.partial = fight.partial or rest:find("partial=1", 1, true)
 		if not fight.bossAt then fight.bossAt, fight.bossOrder = t, order end
 		fight.diff = rest:match("diff=(%S+)") or fight.diff
+	elseif tag == "H" and fight.legacy and mod == "Иранох" and fight.bossAt and fight.latePull == nil then
+		-- Старый REC не отмечал позднее обнаружение. Учитываем только
+		-- первый замер в начале боя. Тайминги от смены фаз остаются точными.
+		local hp = tonumber(rest:match("^(%d+)"))
+		if hp then fight.latePull = t - fight.bossAt <= 250 and hp <= 98 end
 	elseif tag == "S" then
 		local stage = tonumber(rest:match("^(%d+)"))
 		if stage then fight.phases[#fight.phases + 1] = newPhase(stage, t, order) end

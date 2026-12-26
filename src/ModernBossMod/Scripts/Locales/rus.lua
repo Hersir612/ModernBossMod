@@ -30,6 +30,22 @@ Locales.rus = {
 	RAID_PROMPT = "Опрос готовности. /mbm ready yes или /mbm ready no",
 	RAID_NO_PENDING = "Нет опроса, ожидающего вашего ответа.",
 	RAID_DENIED = "Проверьте, включён ли MBM, состав группы и права лидера или помощника.",
+	CONS_TITLE = "Рейдовая химия",
+	CONS_RAID = "Проверять мою химию в рейде",
+	CONS_GROUP = "Проверять мою химию в группе",
+	CONS_HINT = "При опросе от лидера на 10 секунд показать, каких эффектов нет и какие закончатся меньше чем через 5 минут.",
+	CONS_MISSING = "Отсутствует",
+	CONS_LEFT = "Осталось %02d:%02d",
+	CONS_ATTACK_FOOD = "Атакующая еда",
+	CONS_DEFENSE_FOOD = "Защитная еда",
+	CONS_FLASK = "Снадобье",
+	CONS_DEFENSE_EXTRACT = "Защитный экстракт",
+	CONS_ATTACK_EXTRACT = "Атакующий экстракт",
+	CONS_ATTACK_FOODS = "Решимость",
+	CONS_DEFENSE_FOODS = "Кровожадность,Стойкость",
+	CONS_FLASKS = "Снадобье стихийного урона,Снадобье физического урона,Снадобье божественного урона,Снадобье природного урона,Варварское снадобье мастерства,Варварское снадобье решимости,Варварское снадобье беспощадности",
+	CONS_DEFENSE_EXTRACTS = "Экстракт кровожадности,Экстракт стойкости",
+	CONS_ATTACK_EXTRACTS = "Экстракт стихийного урона,Экстракт физического урона,Экстракт божественного урона,Экстракт природного урона,Экстракт мастерства,Экстракт решимости,Экстракт беспощадности",
 	RAID_AUDIT = "Подготовка к бою",
 	RAID_AUDIT_HINT = "Снимок виден только вам. Для обновления повторите проверку. Выберите участника для осмотра. Данные осмотра хранятся до минуты. Знак ? означает, что данные или соответствие списку PvE не подтверждены.",
 	RAID_RUN = "Проверить состав",
@@ -73,6 +89,7 @@ Locales.rus = {
 	-- имена боссов (= игровые имена для NewBoss/RegisterEnableMob). В rus.lua
 	-- перекодируются CI в cp1251 для релиза — иначе на cp1251-клиентах детект не
 	-- матчит object.GetName. Значения русские во ВСЕХ локалях (мобы в игре русские).
+	BOSS_GRIGORIY   = "Григорий Неупокоенный",
 	BOSS_BARTOSH    = "Бартош",
 	BOSS_BRITCHKA   = "Одержимая бричка",
 	BOSS_VDOVA      = "Пурпурная Вдова",
@@ -149,6 +166,7 @@ Locales.rus = {
 	-- Имя LFG-инстанса Обсерватории (= matchMaking.GetCurrentBattleInfo().name) — ключ
 	-- гейта её модулей вместо nil/world. Русское во ВСЕХ локалях (инстанс в игре русский);
 	-- сверить точную строку в игре через /mbm scan (строка INSTANCE: name="...").
+	INSTANCE_CITADEL = "Цитадель Нихаза",
 	INSTANCE_OBSERVATORY = "Обсерватория",
 	-- Per-boss сложность Обсы. Надёжный сигнал: hard-бафф на самом БОССЕ.
 	OBS_HARD_BUFF   = "Вызов",          -- бафф challenge-режима на боссе (tip «Сложность приключения значительно увеличена…»)
@@ -326,6 +344,9 @@ Locales.rus = {
 	HEDUS_WAVE_35              = "2 свирепых уничтожителя",
 	MSG_MIRAH_FLOOR            = "%s: огненный пол",
 	MSG_MIRAH_RUNES            = "%s — руны",
+	KOSMOS_GATHER = "К боссу должны подойти хотя бы 4 игрока",
+	KOSMOS_NO_HEAL = "Вас нельзя исцелить",
+	KOPYTO_HP = "%s — скоро, на %d%%",
 	MSG_IRANOH_COLLAPSE        = "%s: Коллапсы!",
 
 	-- Encounter tips and recording status
@@ -409,6 +430,95 @@ Locales.rus = {
 	MIRAH_STACKS               = "Три стака!",
 	MIRAH_RITUAL               = "Ритуал",
 
+	GRIG_END_CASTS         = "Третья фаза и Реликвия",
+	GRIG_ALERT             = "%s — %s",
+	GRIG_TITLE             = "Григорий",
+	GRIG_UNKNOWN           = "Григорий · Фаза неизвестна",
+	GRIG_DANCE1            = "Григорий · Первый бал",
+	GRIG_DANCE2            = "Григорий · Второй бал",
+	GRIG_FINAL             = "Реликвия Фиреза",
+	GRIG_NIKOLAI           = "Николай",
+	GRIG_ANASTASIA         = "Анастасия",
+	GRIG_ALEXANDRA         = "Александра",
+	GRIG_CROSS             = "Крест старца",
+	GRIG_PROPHECY          = "Предречение смерти",
+	GRIG_BEAM              = "Убиение",
+	GRIG_SOUL              = "Исторжение души",
+	GRIG_REPENT            = "Покаяние",
+	GRIG_SIN               = "Смертный грех",
+	GRIG_TEARS             = "Кровавые слёзы",
+	GRIG_DANCE             = "Бал призраков",
+	GRIG_BREAK             = "Уничтожение механизмов",
+	GRIG_WRATH             = "Гнев старца",
+	GRIG_DOOM              = "Предречённая гибель",
+	GRIG_DESPAIR           = "Отчаяние",
+	GRIG_SOON              = "Исторжение грядёт...",
+	GRIG_PAIN              = "Смертельное сопереживание боли",
+	GRIG_FLAME             = "Зов пламени",
+	GRIG_KEY               = "Рунный ключ",
+	GRIG_SPARK             = "Призрачная искра",
+	GRIG_BARRIER           = "Барьер",
+	GRIG_MOURNED           = "Оплаканный",
+	GRIG_ECHO              = "Эхо плача",
+	GRIG_OBSESSION         = "Одержимость пленниками",
+	GRIG_REPEL             = "Прочь!",
+	GRIG_FERVOR            = "Истовость",
+	GRIG_DODGE             = "Выйдите из зоны удара",
+	GRIG_READY             = "Готовится луч",
+	GRIG_BLOCK             = "Перекройте луч Григорием",
+	GRIG_CAGES             = "Разделите урон у клеток",
+	GRIG_REPENT_HINT       = "Подведите Грешницу под Покаяние",
+	GRIG_SIN_HINT          = "Следите за Грешницей",
+	GRIG_TEARS_HINT        = "Защита от круга, затем чистка",
+	GRIG_CLEANSE           = "Нужна чистка! Не бей Плакальщицу",
+	GRIG_STOP              = "Не бейте Плакальщицу",
+	GRIG_RESUME            = "Эхо спало, можно бить Плакальщицу",
+	GRIG_SWITCH            = "Смени душу",
+	GRIG_HARDER            = "Следующее Исторжение сильнее",
+	GRIG_SAVE_SOUL         = "%s — %s. Поднимите клетку",
+	GRIG_DISPEL_SOUL       = "%s — снимите с души «%s»",
+	GRIG_DEFEND            = "Используй защиту",
+	GRIG_SPREAD            = "Разойдитесь, не задевайте союзников",
+	GRIG_PROTECT           = "Защитите все три души",
+	GRIG_KEYS              = "Добейте босса и возьмите ключи",
+	GRIG_COVER             = "Перекройте луч Реликвии",
+	GRIG_HANDS             = "Убейте длани у лебёдок",
+	GRIG_PAIR              = "Выберите клетки на разной высоте",
+	GRIG_CHAINS            = "Крутите обе лебёдки одновременно",
+	GRIG_SKIP              = "Душе в отчаянии нужно пропустить удар",
+	GRIG_PULL              = "Остерегайтесь тяги к колодцу",
+	GRIG_GHOSTS            = "Разойдитесь, обходите духов",
+	GRIG_GROUPS            = "Не защищайте одну душу дважды подряд",
+	GRIG_REFLECT           = "При Эхе не бейте Плакальщицу",
+	GRIG_HEALSOUL          = "Лечите души искрами в кругу",
+	GRIG_BURN              = "Распределитесь по трём клеткам",
+	GRIG_UNLOCK            = "Возьмите ключи и взломайте клетки",
+	GRIG_USE_KEY           = "Взломай клетку и разбей её",
+	GRIG_OPEN              = "Атакуйте клетки после взлома",
+	GRIG_BARRIER_HINT      = "Три души вместе снимут барьер",
+	GRIG_DESTROY           = "Уничтожьте Реликвию Фиреза",
+	GRIG_INTERCEPT         = "Перекрывайте лучи Реликвии",
+	GRIG_TANK1             = "На Гнев старца приготовь защиту",
+	GRIG_HEAL1             = "Лечи танка во время Гнева",
+	GRIG_SUP1              = "Защити группу на Исторжении",
+	GRIG_DPS1              = "Сразу переключайся на длани",
+	GRIG_TANKD             = "Оставь место для разбега",
+	GRIG_HEALD             = "Следи за теми, кого тянет в колодец",
+	GRIG_SUPD              = "Защити тех, кого тянет к колодцу",
+	GRIG_DPSD              = "Разойдись с союзниками",
+	GRIG_TANK2             = "Спровоцируй Плакальщицу",
+	GRIG_HEAL2             = "Сними «Оплаканного» со всех",
+	GRIG_SUP2              = "Помоги снять «Прочь!» с душ",
+	GRIG_DPS2              = "При Эхе смени цель, избегай АоЕ",
+	GRIG_TANK3             = "Уводи врагов от клеток",
+	GRIG_HEAL3             = "Следи за носителями искр",
+	GRIG_SUP3              = "Защити союзников у клеток",
+	GRIG_DPS3              = "Разбей взломанные клетки",
+	GRIG_TANK4             = "Прикрой цель луча",
+	GRIG_HEAL4             = "Лечи тех, кто перекрывает луч",
+	GRIG_SUP4              = "Защити оставшихся бойцов",
+	GRIG_DPS4              = "Бей Реликвию после снятия барьера",
+
 	IERO_TITLE                 = "Иеро",
 	IERO_ORBS                  = "Синие сферы ведите к боссу",
 	IERO_RED                   = "Красные сферы берите сами",
@@ -461,6 +571,13 @@ Locales.rus.SN_BARTOSH = {
 	phase2     = "Вторая фаза",
 	silenced   = "Бартош не может использовать заклинания",  -- 7.5с — окно без кастов
 	-- Признаки ротации для записи боя.
+	rec_attacklock = "Бартош не может усиливать основные атаки",
+	rec_takeoff    = "Взлёт",
+	rec_inflight   = "Бартош в полёте",
+	rec_defeated2  = "Бартош «побежден» и завис над Куполом Света",
+	rec_ghosts     = "Количество игроков-призраков",
+	rec_towerkills = "Число убитых существ на вершине башни",
+	rec_shadowdance = "Может использовать «Танец теней».",
 	rec_drainlock  = "Бартош не может использовать поглощение Искры",
 	rec_candrain   = "Можно использовать выпивание",
 	rec_canspirits = "Можно использовать духов",
@@ -490,6 +607,12 @@ Locales.rus.SN_BRITCHKA = {
 	crystal    = "Фокусирующий кристалл", -- объект: окно доступности дамага (таймер — тайминг до-уточнить)
 }
 Locales.rus.SN_VDOVA = {
+	rec_mistready = "(ТЕСТ) Пурпурная мгла - Можно кастовать",
+	repulse    = "Отвращение",
+	widowfun   = "Вдовья забава",
+	vengeheart = "Мстительное сердце",
+	purplemist = "Пурпурная мгла",
+	acidsea    = "Едкое море",
 	-- КАСТЫ босса (подтверждены логом):
 	attract    = "Притягательность",   -- 2.5с
 	backup     = "Запасной вариант",   -- 3с
@@ -559,7 +682,8 @@ Locales.rus.SN_IRANOH = {
 	darkcollapse  = "Коллапс тьмы",        -- 6с — ФАЗА 3: убивает всех во ТЬМЕ
 	summonphantom = "Призыв фантома",      -- 2с -> Фантом Ираноха (Ударная волна)
 	-- стак-дебафф от «Волн тьмы» (8/волна, 100 = унос в измерение тьмы):
-	indark        = "Во тьме",
+	indark        = "Переход во тьму",
+	darkness      = "Во тьме...",
 	-- эхо после «Разрыва тьмы» (1с, из лога ЦН); документируем, без алерта (спам):
 	darkecho      = "Эхо разрыва тьмы",
 	-- HP-фазы (точные % из гайда): 65% и 35%
@@ -567,6 +691,8 @@ Locales.rus.SN_IRANOH = {
 	phase3        = "Фаза 3",
 }
 Locales.rus.SN_KOSMOS = {
+	fortress = "Пространственная крепость",
+	aura     = "В ауре",
 	-- касты «Погибель <созвездие>» (по 3с):
 	doomamos    = "Погибель Амоса",
 	doomdionis  = "Погибель Дионисия",
@@ -586,7 +712,7 @@ Locales.rus.SN_KOPYTO = {
 	stomp    = "Топот",
 	goldrain = "Золотой град",
 	wealth   = "Власть богатства",
-	poverty  = "Боязнь нищеты",   -- 10с (дебафф на игроке?)
+	poverty  = "Боязнь нищеты",   -- 10с, стаки на боссе
 }
 Locales.rus.SN_SKITALEC = {
 	thunder   = "Раскаты грома",   -- бафф боса
@@ -595,7 +721,9 @@ Locales.rus.SN_SKITALEC = {
 	gust      = "Порыв",           -- 2с: адд «Тёмный вихрь» несётся к цели
 }
 Locales.rus.SN_PROROK = {
-	illusion = "Хрупкая иллюзия",   -- стак-бафф боса (1..3)
+	captive  = "В плену иллюзий",
+	insight  = "Прозрение",
+	illusion = "Хрупкая иллюзия",   -- 4 стака на HARD
 	rage     = "Накопление гнева",  -- стак: накопление гнева (энрейдж-билдап?)
 	concentr = "Концентрация",      -- 30с, стак
 	cleave   = "Рассечение",        -- 10с
@@ -667,6 +795,7 @@ Locales.rus.MOBS_KAYRADZH = { "Кайрадж" }
 
 -- spellNames 2-й партии боссов Обсерватории (из скана; механики — догадки)
 Locales.rus.SN_DIDUSER = {
+	greedygaze  = "Алчущий взор",
 	shadowburst = "Взрыв тени",        -- Виго, каст
 	bloodrush   = "Кровавый рывок",    -- Виго, каст
 	darkjoy     = "Упоение тьмой",     -- Виго, каст
@@ -692,6 +821,7 @@ Locales.rus.SN_ATZAKO = {
 	lastbattle  = "Последняя битва",       -- энрейдж?
 }
 Locales.rus.SN_KAYRADZH = {
+	flight      = "Полет",
 	grab       = "Демоническая хватка", -- каст
 	pierce     = "Пронзающий звук",     -- каст
 	acoustic   = "Акустическая волна",  -- бафф/волна
@@ -763,3 +893,14 @@ Locales.rus.IERO_SPELL_MEMORIES = Locales.rus.SN_IERO.memories
 Locales.rus.IERO_SPELL_DISPERSED = Locales.rus.SN_IERO.dispersed
 Locales.rus.IERO_SPELL_EXILE = Locales.rus.SN_IERO.exile
 Locales.rus.IERO_SPELL_DARKNESS = Locales.rus.SN_IERO.darkness
+
+Locales.rus.MOBS_GRIGORIY = {
+	phantom = "Фантом", relic = "Реликвия Фиреза", sinner = "Грешница", weeper = "Плакальщица",
+	souls = { "Николай Валирский", "Анастасия Валирская", "Александра Валирская" },
+}
+-- Only unambiguous casts have a name fallback. Personal effects require a resource ID.
+Locales.rus.SN_GRIGORIY = {
+	cross = Locales.rus.GRIG_CROSS, prophecy = Locales.rus.GRIG_PROPHECY,
+	repent = Locales.rus.GRIG_REPENT, sin = Locales.rus.GRIG_SIN, tears = Locales.rus.GRIG_TEARS,
+	dance = Locales.rus.GRIG_DANCE, mechanisms = Locales.rus.GRIG_BREAK,
+}

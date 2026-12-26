@@ -166,6 +166,7 @@ end
 -- Encounter, scan, WatchUnit and recording hold independent AceEvent claims.
 local rosterIds, recordedBuffIds = {}, {}
 local rosterDirty, rosterHasUnresolved = false, false
+local recordStacks = {}
 local peChangedId
 local goneSince = {}
 local nextCombatCheckMs = 0
@@ -178,7 +179,7 @@ function mbmSyncRecordBuffs()
 			if mod.engaged and mod.trackRemoval then removals = true; break end
 		end
 	end
-	if not removals and next(recordedBuffIds) == nil then return end
+	if not removals and not next(recordedBuffIds) and not next(recordStacks) then return end
 	local wanted = {}
 	if removals then
 		for id in pairs(rosterIds) do wanted[id] = true end
@@ -197,6 +198,25 @@ function mbmSyncRecordBuffs()
 		end
 	end
 	recordedBuffIds = wanted
+	-- While recording, include other raid members and watched encounter units.
+	local stacks = {}
+	if recording then
+		for _, mod in ipairs(MBM_enabledModules) do
+			if mod.engaged and mod.recordStacks then
+				for id in pairs(rosterIds) do stacks[id] = true end
+				for id in pairs(mod._watched or {}) do stacks[id] = true end
+			end
+		end
+	end
+	for id in pairs(recordStacks) do
+		if not stacks[id] then ModernBossMod:UnregisterPersonalEvent("EVENT_OBJECT_BUFF_CHANGED", id, "record") end
+	end
+	for id in pairs(stacks) do
+		if not recordStacks[id] then
+			ModernBossMod:RegisterPersonalEvent("EVENT_OBJECT_BUFF_CHANGED", id, MBM_OnBuffChanged, "record")
+		end
+	end
+	recordStacks = stacks
 end
 
 local function setEncounterRoster(wanted, myId)
@@ -211,6 +231,9 @@ local function setEncounterRoster(wanted, myId)
 		end
 	end
 	rosterIds = wanted
+	for _, mod in ipairs(MBM_enabledModules) do
+		if mod.engaged and mod.OnRosterChanged then mod:OnRosterChanged(wanted) end
+	end
 	if peChangedId ~= myId then
 		if peChangedId then
 			ModernBossMod:UnregisterPersonalEvent("EVENT_OBJECT_BUFF_CHANGED", peChangedId, "encounter")
@@ -237,12 +260,22 @@ local function refreshEncounterRoster()
 end
 
 local function onRosterChanged()
+	MBM_opt.raid.invalidateReport()
 	if MBM_inEncounter then rosterDirty = true end
 end
 
 local lastStack = {}   -- module -> objectId -> ability -> last stack count
 
+local pendingExit = {}
+local function cancelExit(id)
+	if pendingExit[id] then
+		ModernBossMod:CancelTimer(pendingExit[id])
+		pendingExit[id] = nil
+	end
+end
+
 local function releaseTrackedMob(id)
+	cancelExit(id)
 	MBM_trackedMobs[id] = nil
 	goneSince[id] = nil
 	mbmClearCast(id)
@@ -507,14 +540,36 @@ local function moduleHasMobInCombat(mod)
 	return false
 end
 
-local function endMobCombat(id, dead)
+local function endMobCombat(id, dead, confirmed)
 	local name = MBM_trackedMobs[id]
 	if not name then return end
-	releaseTrackedMob(id)
 	local mods = MBM_modulesByMob[name] or {}
+	-- For multi-part fights, death can arrive one frame after combat-off.
+	if not dead and not confirmed then
+		if pendingExit[id] then return end
+		for _, mod in ipairs(mods) do
+			if mod.engaged and mod.WaitForDeath and mod:WaitForDeath(id) and object.IsExist(id) then
+				pendingExit[id] = ModernBossMod:ScheduleTimer(function()
+					pendingExit[id] = nil
+					if not object.IsExist(id) then
+						goneSince[id] = goneSince[id] or common.GetAbsTimeMs()
+					elseif object.IsDead(id) then
+						endMobCombat(id, true)
+					elseif not object.IsInCombat(id) then
+						endMobCombat(id, false, true)
+					end
+				end, 0.25)
+				return
+			end
+		end
+	end
+	releaseTrackedMob(id)
 	for i = 1, #mods do
 		local mod = mods[i]
-		if mod.engaged then
+		-- A multi-part encounter owns its outcome, including periods without a mob.
+		if mod.engaged and mod.OnMobEnd then
+			mod:OnMobEnd(id, name, dead, not moduleHasMobInCombat(mod))
+		elseif mod.engaged then
 			if mod.bossId == id then
 				if dead then mod._bossDead = true end
 				if not mod._bossDead then mod:Wipe() end
@@ -586,6 +641,13 @@ local function beginMobCombat(id, resumed, retry)
 	local mods = MBM_modulesByMob[name]
 	if not mods or #mods == 0 or not object.IsMob(id) then return end
 
+	for _, mod in ipairs(mods) do
+		if mod.replaceMissingBoss and mod.engaged and name == mod.primaryMob and mod.bossId
+			and mod.bossId ~= id and not object.IsExist(mod.bossId) then
+			mod:Reset(true, "CUT")
+			resumed = "replacement"
+		end
+	end
 	local hadEncounter = MBM_inEncounter
 	MBM_trackedMobs[id] = name
 	ModernBossMod:RegisterPersonalEvent("EVENT_OBJECT_BUFF_ADDED", id, MBM_OnBuffAdded, "boss")
@@ -604,10 +666,17 @@ local function beginMobCombat(id, resumed, retry)
 		local mod = mods[i]
 		local primary = name == mod.primaryMob
 		if not mod.engaged then
-			mod:Engage(id, primary, resumed)
-		elseif primary then
+			-- A direct combat event can also arrive well into the fight.
+			local reason = resumed
+			if primary and not reason and mod.latePullHP then
+				local hp = object.GetHealthInfo(id)
+				if not hp or not hp.valuePercents or hp.valuePercents <= mod.latePullHP then reason = "health" end
+			end
+			mod:Engage(id, primary, reason)
+		elseif primary and not mod.OnMobStart then
 			mod:SetBoss(id, resumed)
 		end
+		if mod.OnMobStart then mod:OnMobStart(id, name, resumed) end
 	end
 	if hadEncounter then
 		mbmSyncRecordBuffs()
@@ -629,9 +698,16 @@ function MBM_OnCombatStatus(_event, params)
 	end
 	if not params.inCombat then retries[id] = nil end
 	if params.inCombat then
+		cancelExit(id)
 		beginMobCombat(id)
 	elseif MBM_trackedMobs[id] then
-		endMobCombat(id, object.IsExist(id) and object.IsDead(id))
+		-- Combat-off can race despawn. Keep the existing grace period for
+		-- a late death confirmation, without querying a missing object.
+		if object.IsExist(id) then
+			endMobCombat(id, object.IsDead(id))
+		else
+			goneSince[id] = goneSince[id] or common.GetAbsTimeMs()
+		end
 	end
 end
 
@@ -652,6 +728,11 @@ local function onUnitDeadChanged(_event, params)
 	local dead = object.IsDead(id)
 	local mods = MBM_modulesByMob[name] or {}
 	for i = 1, #mods do
+		-- Preserve a confirmed death even when the object despawns in this frame.
+		if dead and mods[i].engaged and mods[i].OnMobEnd then
+			endMobCombat(id, true)
+			return
+		end
 		if mods[i].bossId == id then mods[i]._bossDead = dead end
 	end
 end
@@ -708,7 +789,15 @@ end
 local function onUnitsChanged(_event, params)
 	if params then
 		MBM_opt.raid.despawn(params.despawned)
-		if params.spawned and next(params.spawned) then mbmResumeEncounter("spawn", params.spawned) end
+		if params.spawned and next(params.spawned) then
+			mbmResumeEncounter("spawn", params.spawned)
+			for _, mod in ipairs(MBM_enabledModules) do
+				if mod.engaged and mod.OnUnitsSpawned then
+					mod:OnUnitsSpawned(params.spawned)
+					if MBM_recMode and mod.recordStacks then mbmSyncRecordBuffs() end
+				end
+			end
+		end
 	end
 	if not params or not (MBM_inEncounter or MBM_scanMode) then return end
 	local now
@@ -878,7 +967,7 @@ end
 local HEALTH_POLL_MS = 250
 local function pollMobHealth(mod, now)
 	local trig = mod._healthTriggers
-	if not (trig or MBM_scanMode or mbmRecActive()) then return end
+	if not (trig or MBM_scanMode or MBM_recMode) then return end
 	if now - (mod._hpPollMs or 0) < HEALTH_POLL_MS then return end
 	mod._hpPollMs = now
 	local health = object.GetHealthInfo(mod.bossId)
@@ -933,15 +1022,16 @@ end
 -- Баффы / дебаффы (BUFF_ADDED / REMOVED) — имя из события (работает и на remove).
 --------------------------------------------------------------------------------
 
-local function dispatchBuff(params, isRemove, bname, list, sample)
+local function dispatchBuff(params, isRemove, bname, list, sample, changed)
 	local objectId = params.objectId
 	for i = 1, #list do
 		local mod, key = list[i].mod, list[i].key
-		if mod.engaged and buffOwnerOk(mod, objectId, key, sample.casterId) then
+		if mod.engaged and (not changed or (mod.refreshBuffs and mod.refreshBuffs[key]))
+			and buffOwnerOk(mod, objectId, key, sample.casterId) then
 			local handlers = MBM_buffHandlers[mod]
 			local method = handlers and handlers[key]
 			local fn = method and mod[method]
-			local timer = not isRemove and mod.timers and mod.timers[key]
+			local timer = not changed and not isRemove and mod.timers and mod.timers[key]
 			if fn or (timer and timer.source == "buff") then
 				if not isRemove and sample.info == nil then sample.info = liveBuffInfo(params.buffId, params.resourceId) end
 				local args = buildBuffArgs(params, key, bname or mod:SpellText(key), isRemove, sample)
@@ -960,7 +1050,11 @@ local function recBuff(params, isRemove, bname, resource, resourceId, sample, ch
 	for i = 1, #MBM_enabledModules do
 		local mod = MBM_enabledModules[i]
 		local key = mbmAbilityKey(mod, "buff", bname, resourceId)
-		if mod.engaged and buffOwnerOk(mod, objectId, key, sample.casterId) then
+		-- An exact encounter effect may be applied by a player or an unseen object.
+		-- Keep the source for diagnosis without relaxing the warning filter.
+		local diagnostic = mod.recordStacks and key and mod.recordDetails[key]
+			and declaredAbility(mod, "buff", resourceId) and (rosterIds[objectId] or mbmEncounterOwnsMob(mod, objectId))
+		if mod.engaged and (diagnostic or buffOwnerOk(mod, objectId, key, sample.casterId)) then
 			local on
 			if mod.bossId == objectId or mod.enableMobs[MBM_trackedMobs[objectId]] then on = "mob"
 			elseif rosterIds[objectId] then on = objectId == peChangedId and "me" or "pl"
@@ -1055,7 +1149,7 @@ local function onBuffEvent(params, isRemove, isAdd, withBuffHandlers)
 	end
 	if not list then return end
 	if pb then pb.buffHit = pb.buffHit + 1 end
-	if withBuffHandlers then dispatchBuff(params, isRemove, bname, list, sample) end
+	dispatchBuff(params, isRemove, bname, list, sample, not withBuffHandlers)
 	dispatchStack(params, isRemove, isAdd, bname, list, sample)
 end
 
