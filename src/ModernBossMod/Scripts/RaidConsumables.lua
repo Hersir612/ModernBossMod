@@ -1,18 +1,29 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- Personal ready-check snapshot. The roster audit uses broader categories.
 local R = MBM_opt.raid
-local categories, byName
+local categories, byName, byResource
 local function initRules()
 	categories = {
 		{ label = L.CONS_ATTACK_FOOD, names = L.CONS_ATTACK_FOODS, food = true },
 		{ label = L.CONS_DEFENSE_FOOD, names = L.CONS_DEFENSE_FOODS, food = true },
 		{ label = L.CONS_FLASK, names = L.CONS_FLASKS },
-		{ label = L.CONS_DEFENSE_EXTRACT, names = L.CONS_DEFENSE_EXTRACTS },
-		{ label = L.CONS_ATTACK_EXTRACT, names = L.CONS_ATTACK_EXTRACTS },
+		-- Client 635. Only extract BuffResources, not the essences and tinctures in the same groups.
+		{ label = L.CONS_DEFENSE_EXTRACT, names = L.CONS_DEFENSE_EXTRACTS, resources = {
+			133577817, 133577901, 133577961, 133577995, 740014514, 740014520,
+			740014526, 740014532, 740014562, 740014568, 740014574, 740014580,
+		} },
+		{ label = L.CONS_ATTACK_EXTRACT, names = L.CONS_ATTACK_EXTRACTS, resources = {
+			133577743, 133577779, 133577782, 133577906, 133577941, 133577949,
+			133578007, 133578022, 133578023, 133578036, 739935223, 739935225,
+			739935239, 740014538, 740014544, 740014550, 740014556,
+		} },
 	}
-	byName = {}
+	byName, byResource = {}, {}
 	for i, category in ipairs(categories) do
 		for name in category.names:gmatch("[^,]+") do byName[name] = i end
+		if category.resources then
+			for _, id in ipairs(category.resources) do byResource[id] = i end
+		end
 	end
 end
 
@@ -20,7 +31,7 @@ function R.consumableWarnings(buffs)
 	if not byName then initRules() end
 	local best, unknown, warnings = {}, {}, {}
 	for _, buff in pairs(buffs) do
-		local i = byName[R.buffName(buff)]
+		local i = buff.isPositive ~= false and (byResource[mbmAbilityResourceId(buff.buffId)] or byName[R.buffName(buff)])
 		if i and (not categories[i].food or R.foodDuration(buff)) then
 			if buff.remainingMs == nil then
 				unknown[i] = true

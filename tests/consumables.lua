@@ -10,9 +10,14 @@ return function(ok)
 		{ "Снадобье стихийного урона", "Снадобье физического урона", "Снадобье божественного урона",
 			"Снадобье природного урона", "Варварское снадобье мастерства", "Варварское снадобье решимости",
 			"Варварское снадобье беспощадности" },
-		{ "Экстракт кровожадности", "Экстракт стойкости" },
+		{ "Экстракт кровожадности", "Экстракт стойкости", "Экстракт воли", "Экстракт живучести",
+			"Экстракт скорости", "Экстракт осторожности", "Экстракт инстинкта", "Экстракт выдержки",
+			"Экстракт стихийной защиты", "Экстракт божественной защиты", "Экстракт природной защиты",
+			"Экстракт физической защиты" },
 		{ "Экстракт стихийного урона", "Экстракт физического урона", "Экстракт божественного урона",
-			"Экстракт природного урона", "Экстракт мастерства", "Экстракт решимости", "Экстракт беспощадности" },
+			"Экстракт природного урона", "Экстракт мастерства", "Экстракт решимости", "Экстракт беспощадности",
+			"Экстракт удачи", "Экстракт господства", "Экстракт упорства", "Экстракт стремительности",
+			"Экстракт мудрости", "Экстракт ярости" },
 	}
 	local all = {}
 	for i, names in ipairs(groups) do all[i] = buff(names[1], 300000) end
@@ -21,7 +26,38 @@ return function(ok)
 			all[i] = buff(name, 300000)
 			ok(#R.consumableWarnings(all) == 0, name .. " counts at exactly 05:00")
 		end
+		all[i] = buff(names[1], 300000)
 	end
+	local function checkResources(slot, label, ids)
+		local saved = all[slot]
+		for _, id in ipairs(ids) do
+			local effect = buff("Untranslated", 300000)
+			effect.buffId = { intId = id }
+			all[slot] = effect
+			ok(#R.consumableWarnings(all) == 0, "localized extract by resource " .. id)
+			effect.remainingMs = 299999
+			local rows = R.consumableWarnings(all)
+			ok(#rows == 1 and rows[1].label == label and rows[1].status:find("04:59", 1, true),
+				"extract warns under five minutes " .. id)
+			effect.isPositive = false
+			ok(R.consumableWarnings(all)[1].status == L.CONS_MISSING, "negative extract ignored")
+		end
+		all[slot] = saved
+	end
+	checkResources(4, L.CONS_DEFENSE_EXTRACT, {
+		133577995, 133577961, 133577901, 740014562, 740014568, 740014574, 740014580, 133577817,
+		740014514, 740014520, 740014526, 740014532,
+	})
+	checkResources(5, L.CONS_ATTACK_EXTRACT, {
+		740014538, 740014556, 740014544, 740014550, 133577906, 133577949, 133577941, 133578036,
+		133578023, 133578022, 133578007, 739935225, 739935223, 739935239, 133577782, 133577779, 133577743,
+	})
+	local other = {
+		buff("Экстракт жизни", 900000), buff("Эссенция стихийной защиты", 900000),
+		buff("Настойка удачи", 900000), buff("Экстракт удачи (пробник)", 900000),
+	}
+	other[1].buffId, other[2].buffId = { intId = 739873144 }, { intId = 740014515 }
+	ok(#R.consumableWarnings(other) == 5, "unrelated extracts and other shop buffs do not count")
 	all[1] = buff(" <b>Решимость</b> ", 299000)
 	local rows = R.consumableWarnings(all)
 	ok(#rows == 1 and rows[1].color == "ffda63" and rows[1].status:find("04:59", 1, true), "remaining time instead of total duration")

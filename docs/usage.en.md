@@ -8,6 +8,8 @@ Open raid tools with `/mbm raid`. The leader or an assistant can start a ready c
 
 When the leader starts a ready check, Raid consumables opens for ten seconds if any buffs are missing or have less than five minutes left. Configure parties and raids separately in `/mbm raid`. Only raid checks are enabled by default.
 
+One defensive extract and one offensive extract cover both categories. Tinctures and essences do not count as extracts. The time shown is the remaining duration at the start of the ready check. A new check refreshes the values and restarts the ten-second display.
+
 During the Grigoriy encounter, the InfoBox shows the health of three captives. On HARD, stop damaging the Weeper while Echo is active. Even after your own dispel, check that Echo has ended before resuming attacks.
 
 In General, use Show tactics and Show tips for my role to customize the InfoBox for Grigoriy on HARD, Hedus, Avior, Mirah and Iero. Yellow lines suggest actions, red lines warn of danger and blue lines give advice for your role. If your aspect is unknown, the panel shows general advice. Use Test info box to preview Mirah’s first phase.

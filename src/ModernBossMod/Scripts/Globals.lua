@@ -4,8 +4,8 @@
 -- В Allods implicit global *переменные* запрещены рантаймом (функции — ок).
 --------------------------------------------------------------------------------
 
--- Версия аддона (CI release-стадия подставляет номер из тега) ----------
-local VERSION = "0.10.0"
+-- The packager checks this version against the descriptor and the tag.
+local VERSION = "0.10.1"
 Global( "ADDON_VERSION", VERSION )
 
 -- Версия настроек (для миграций) ---------------------------------------------
